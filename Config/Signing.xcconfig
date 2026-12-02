@@ -1,0 +1,4 @@
+// Your signing team stays out of git: put it in Config/Local.xcconfig, e.g.
+//   DEVELOPMENT_TEAM = ABCDE12345
+// (or just pick a Team in Xcode's Signing & Capabilities tab).
+#include? "Local.xcconfig"

@@ -1,0 +1,477 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		38AF8B798AC1BD6145026A36 /* DeviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA40555DB28F9CC76F8F901C /* DeviceView.swift */; };
+		55AB5480075A17DB1828A181 /* CardSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6769BC26C860C8BDECAFC246 /* CardSocket.swift */; };
+		5A4F240438A6ADD98F5C0894 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = C404E734CBF7E8AD8EDEF3C3 /* Session.swift */; };
+		7CB4AC77E689AB6536ECF5F6 /* CARDioCompanionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DAB6DA4E34D2D28ECD708E /* CARDioCompanionApp.swift */; };
+		8645AC2CE37CAB78F4C65839 /* LiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF9DA9962E11A7BCCE0A700E /* LiveView.swift */; };
+		9C347820D8BA9BA91995BFD6 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D9515DB772D365BF9B86231 /* HistoryView.swift */; };
+		B9E918585F2E324D7CF671CA /* CardProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0D4543F5DC0609FD7AFDB29 /* CardProtocol.swift */; };
+		CB2F35CDB7BA58E061CAC83D /* CARDioCompanionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15A6C6C64F5AC54A1C009574 /* CARDioCompanionTests.swift */; };
+		D06ABE4FB8CF6AAAA6019E55 /* WaveformView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52FE79AC5583FC6C561B4145 /* WaveformView.swift */; };
+		DEF2E9A534EBD26F1F616D6B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 6D6323454B7086DDCD62B62A /* Assets.xcassets */; };
+		E28EFF7538FD3CF4828BF374 /* CardLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2E056C643FAA2EB8521EDCA /* CardLink.swift */; };
+		F0F1E90D1B62AA952B621CC2 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11FE682BFD84DC4D69E7D28 /* Theme.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		69014496B945F00121EC673C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2618CE963EA35CE9A2CA3FE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0032230CE13BAF1782BAF870;
+			remoteInfo = CARDioCompanion;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		079E9308253BAA3F109A55C4 /* CARDioCompanionTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CARDioCompanionTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		12DAB6DA4E34D2D28ECD708E /* CARDioCompanionApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CARDioCompanionApp.swift; sourceTree = "<group>"; };
+		15A6C6C64F5AC54A1C009574 /* CARDioCompanionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CARDioCompanionTests.swift; sourceTree = "<group>"; };
+		2D9515DB772D365BF9B86231 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		52FE79AC5583FC6C561B4145 /* WaveformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformView.swift; sourceTree = "<group>"; };
+		6769BC26C860C8BDECAFC246 /* CardSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardSocket.swift; sourceTree = "<group>"; };
+		6D6323454B7086DDCD62B62A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		99C7CC1079E4D375C3830E8A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B0D4543F5DC0609FD7AFDB29 /* CardProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardProtocol.swift; sourceTree = "<group>"; };
+		B80AB93FE963D67C3E25F176 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		C404E734CBF7E8AD8EDEF3C3 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		CF9DA9962E11A7BCCE0A700E /* LiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveView.swift; sourceTree = "<group>"; };
+		D11FE682BFD84DC4D69E7D28 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		D2E056C643FAA2EB8521EDCA /* CardLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardLink.swift; sourceTree = "<group>"; };
+		D4CF006450B57417802E4F95 /* CARDioCompanion.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CARDioCompanion.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FA40555DB28F9CC76F8F901C /* DeviceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		05B022DBC31CC4B2F55CF628 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D4CF006450B57417802E4F95 /* CARDioCompanion.app */,
+				079E9308253BAA3F109A55C4 /* CARDioCompanionTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		108A7A89365AD0403114DCA7 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B80AB93FE963D67C3E25F176 /* Signing.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		4C5456D817778F239B4DE5F0 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				FA40555DB28F9CC76F8F901C /* DeviceView.swift */,
+				2D9515DB772D365BF9B86231 /* HistoryView.swift */,
+				CF9DA9962E11A7BCCE0A700E /* LiveView.swift */,
+				D11FE682BFD84DC4D69E7D28 /* Theme.swift */,
+				52FE79AC5583FC6C561B4145 /* WaveformView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		56E1174B95B085854C84E799 /* CARDioCompanionTests */ = {
+			isa = PBXGroup;
+			children = (
+				15A6C6C64F5AC54A1C009574 /* CARDioCompanionTests.swift */,
+			);
+			path = CARDioCompanionTests;
+			sourceTree = "<group>";
+		};
+		6689F30D2BDBC970A72DB88C /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				D2E056C643FAA2EB8521EDCA /* CardLink.swift */,
+				B0D4543F5DC0609FD7AFDB29 /* CardProtocol.swift */,
+				6769BC26C860C8BDECAFC246 /* CardSocket.swift */,
+				C404E734CBF7E8AD8EDEF3C3 /* Session.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		97147A414498957665AFF788 /* CARDioCompanion */ = {
+			isa = PBXGroup;
+			children = (
+				6D6323454B7086DDCD62B62A /* Assets.xcassets */,
+				12DAB6DA4E34D2D28ECD708E /* CARDioCompanionApp.swift */,
+				99C7CC1079E4D375C3830E8A /* Info.plist */,
+				6689F30D2BDBC970A72DB88C /* Model */,
+				4C5456D817778F239B4DE5F0 /* Views */,
+			);
+			path = CARDioCompanion;
+			sourceTree = "<group>";
+		};
+		B096ED59327848EC5C46727F = {
+			isa = PBXGroup;
+			children = (
+				97147A414498957665AFF788 /* CARDioCompanion */,
+				56E1174B95B085854C84E799 /* CARDioCompanionTests */,
+				108A7A89365AD0403114DCA7 /* Config */,
+				05B022DBC31CC4B2F55CF628 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0032230CE13BAF1782BAF870 /* CARDioCompanion */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0FBB6AFDA5088B2AD565BB20 /* Build configuration list for PBXNativeTarget "CARDioCompanion" */;
+			buildPhases = (
+				163AC10E2927D4F1C1FDE53C /* Sources */,
+				A774549DDA7008EEDE08D385 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CARDioCompanion;
+			packageProductDependencies = (
+			);
+			productName = CARDioCompanion;
+			productReference = D4CF006450B57417802E4F95 /* CARDioCompanion.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8699C18BA4EF71F11C48CA72 /* CARDioCompanionTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0E2A27799A4984023B1EC8DA /* Build configuration list for PBXNativeTarget "CARDioCompanionTests" */;
+			buildPhases = (
+				4162BD96F7F593C197438A40 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1B2F363AB9AA9866456C9C0A /* PBXTargetDependency */,
+			);
+			name = CARDioCompanionTests;
+			packageProductDependencies = (
+			);
+			productName = CARDioCompanionTests;
+			productReference = 079E9308253BAA3F109A55C4 /* CARDioCompanionTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2618CE963EA35CE9A2CA3FE0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					0032230CE13BAF1782BAF870 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 427E4180DF2E0AB83DC9DB47 /* Build configuration list for PBXProject "CARDio Companion" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = B096ED59327848EC5C46727F;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 05B022DBC31CC4B2F55CF628 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0032230CE13BAF1782BAF870 /* CARDioCompanion */,
+				8699C18BA4EF71F11C48CA72 /* CARDioCompanionTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A774549DDA7008EEDE08D385 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DEF2E9A534EBD26F1F616D6B /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		163AC10E2927D4F1C1FDE53C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7CB4AC77E689AB6536ECF5F6 /* CARDioCompanionApp.swift in Sources */,
+				E28EFF7538FD3CF4828BF374 /* CardLink.swift in Sources */,
+				B9E918585F2E324D7CF671CA /* CardProtocol.swift in Sources */,
+				55AB5480075A17DB1828A181 /* CardSocket.swift in Sources */,
+				38AF8B798AC1BD6145026A36 /* DeviceView.swift in Sources */,
+				9C347820D8BA9BA91995BFD6 /* HistoryView.swift in Sources */,
+				8645AC2CE37CAB78F4C65839 /* LiveView.swift in Sources */,
+				5A4F240438A6ADD98F5C0894 /* Session.swift in Sources */,
+				F0F1E90D1B62AA952B621CC2 /* Theme.swift in Sources */,
+				D06ABE4FB8CF6AAAA6019E55 /* WaveformView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4162BD96F7F593C197438A40 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CB2F35CDB7BA58E061CAC83D /* CARDioCompanionTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		1B2F363AB9AA9866456C9C0A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0032230CE13BAF1782BAF870 /* CARDioCompanion */;
+			targetProxy = 69014496B945F00121EC673C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		236CDE04FB2647DC39E9CB00 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = au.ashrafy.CARDioCompanionTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CARDio Companion.app/CARDio Companion";
+			};
+			name = Debug;
+		};
+		395CAFC83D5F804514539B41 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		8788DF39F279473994C2AD1D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B80AB93FE963D67C3E25F176 /* Signing.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = CARDioCompanion/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "au.ashrafy.cardio-companion";
+				PRODUCT_NAME = "CARDio Companion";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		997ACC7A551007B928AA4093 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B80AB93FE963D67C3E25F176 /* Signing.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = CARDioCompanion/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "au.ashrafy.cardio-companion";
+				PRODUCT_NAME = "CARDio Companion";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		ED6F9C8A9897D79400609C3E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		F94F4C60136FB94422D3E740 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = au.ashrafy.CARDioCompanionTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/CARDio Companion.app/CARDio Companion";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0E2A27799A4984023B1EC8DA /* Build configuration list for PBXNativeTarget "CARDioCompanionTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				236CDE04FB2647DC39E9CB00 /* Debug */,
+				F94F4C60136FB94422D3E740 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		0FBB6AFDA5088B2AD565BB20 /* Build configuration list for PBXNativeTarget "CARDioCompanion" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8788DF39F279473994C2AD1D /* Debug */,
+				997ACC7A551007B928AA4093 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		427E4180DF2E0AB83DC9DB47 /* Build configuration list for PBXProject "CARDio Companion" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				395CAFC83D5F804514539B41 /* Debug */,
+				ED6F9C8A9897D79400609C3E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2618CE963EA35CE9A2CA3FE0 /* Project object */;
+}

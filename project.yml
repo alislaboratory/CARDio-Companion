@@ -1,0 +1,59 @@
+name: CARDio Companion
+options:
+  bundleIdPrefix: au.ashrafy
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  CARDioCompanion:
+    type: application
+    platform: iOS
+    sources: [CARDioCompanion]
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
+    info:
+      path: CARDioCompanion/Info.plist
+      properties:
+        CFBundleDisplayName: CARDio
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSLocalNetworkUsageDescription: CARDio Companion talks to your CARDio card over Wi-Fi to show your heart rate and blood oxygen.
+        NSBonjourServices: [_cardio._tcp]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: au.ashrafy.cardio-companion
+        PRODUCT_NAME: CARDio Companion
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+  CARDioCompanionTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [CARDioCompanionTests]
+    dependencies:
+      - target: CARDioCompanion
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/CARDio Companion.app/CARDio Companion
+schemes:
+  CARDio Companion:
+    build:
+      targets:
+        CARDioCompanion: all
+    run:
+      config: Debug
+    test:
+      targets: [CARDioCompanionTests]
