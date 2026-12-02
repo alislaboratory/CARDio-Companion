@@ -9,6 +9,14 @@ The iPhone app for [CARDio](https://github.com/alislaboratory/CARDio), the PCB b
 - A **history** of readings with charts and CSV export
 - **Card controls**: put the card on your Wi-Fi, demo mode, LED readout, restart
 
+<p>
+  <img src="Docs/live.png" width="250" alt="Live tab: heart rate, pulse wave, blood oxygen and variability">
+  <img src="Docs/history.png" width="250" alt="A saved reading with heart-rate and blood-oxygen charts">
+  <img src="Docs/card.png" width="250" alt="Card tab: connection, Wi-Fi setup and controls">
+</p>
+
+Screenshots are from the iOS Simulator connected to the mock card in `Tools/`.
+
 CARDio is a business card, not a medical device. The numbers are estimates.
 
 ## Requirements
