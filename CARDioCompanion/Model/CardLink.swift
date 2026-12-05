@@ -81,6 +81,11 @@ final class CardLink {
     @ObservationIgnored private var lastMessage = Date.distantPast
     @ObservationIgnored private var lastRSSIRead = Date.distantPast
     @ObservationIgnored private var connectingTo: UUID?
+    // Kept out of `discovered` so the adverts arriving many times a second
+    // don't redraw the UI.
+    @ObservationIgnored private var lastSeen: [UUID: Date] = [:]
+    // Cards that just failed to connect, so a broken one isn't retried in a loop.
+    @ObservationIgnored private var failedAt: [UUID: Date] = [:]
     @ObservationIgnored private var recording: Recording?
 
     private struct Recording {
@@ -151,6 +156,7 @@ final class CardLink {
         transport.onDisconnect = { [weak self] reason in
             MainActor.assumeIsolated {
                 guard let self, self.isConnected || self.isConnecting else { return }
+                if self.isConnecting, let id = self.connectingTo { self.failedAt[id] = Date() }
                 self.drop(reason: reason)
                 self.status = .searching
                 self.transport?.startScanning()
@@ -176,6 +182,7 @@ final class CardLink {
         case .off, .unauthorized, .unsupported:
             drop(reason: nil)
             discovered.removeAll()
+            lastSeen.removeAll()
             if status != .paused { status = .unavailable(Self.explain(state)) }
         }
     }
@@ -192,12 +199,12 @@ final class CardLink {
     // MARK: - Connecting
 
     private func found(_ card: DiscoveredCard) {
+        let now = Date()
+        lastSeen[card.id] = now
         if let i = discovered.firstIndex(where: { $0.id == card.id }) {
             // Signal strength jitters on every advert: only redraw for real changes.
             if discovered[i].name != card.name || abs(discovered[i].rssi - card.rssi) >= 6 {
                 discovered[i] = card
-            } else {
-                discovered[i].lastSeen = card.lastSeen
             }
         } else {
             discovered.append(card)
@@ -206,12 +213,14 @@ final class CardLink {
 
         // Reconnect to the remembered card; with none remembered, take the first one.
         guard status == .searching else { return }
+        if let failed = failedAt[card.id], now.timeIntervalSince(failed) < 5 { return }
         if card.id == rememberedCard || rememberedCard == nil {
             connect(to: card)
         }
     }
 
     func connect(to card: DiscoveredCard) {
+        if isConnecting, connectingTo == card.id { return }  // already on it
         drop(reason: nil)
         lastError = nil
         connectingTo = card.id
@@ -267,15 +276,15 @@ final class CardLink {
             }
         case .connecting:
             if now.timeIntervalSince(connectStarted) > 10 {
+                if let id = connectingTo { failedAt[id] = now }
                 drop(reason: "Couldn't connect to the card. Is it nearby and powered?")
                 status = .searching
                 transport?.startScanning()
             }
         case .searching, .paused:
             // Cards that stopped advertising have gone out of range or been unplugged.
-            if discovered.contains(where: { now.timeIntervalSince($0.lastSeen) > 8 }) {
-                discovered.removeAll { now.timeIntervalSince($0.lastSeen) > 8 }
-            }
+            let gone = { (card: DiscoveredCard) in now.timeIntervalSince(self.lastSeen[card.id] ?? .distantPast) > 8 }
+            if discovered.contains(where: gone) { discovered.removeAll(where: gone) }
             transport?.startScanning()
         case .unavailable:
             break

@@ -6,7 +6,6 @@ struct DiscoveredCard: Identifiable, Equatable {
     let id: UUID          // CoreBluetooth's identifier for the card on this iPhone
     var name: String
     var rssi: Int
-    var lastSeen = Date()
 }
 
 /// Whether the iPhone can use Bluetooth at all.
@@ -102,7 +101,8 @@ final class BluetoothTransport: CardTransport, CBCentralManagerDelegate, CBPerip
         guard let peripheral = current else { return }
         current = nil
         ready = false
-        central.cancelPeripheralConnection(peripheral)
+        // Cancelling with Bluetooth off is API misuse; the link is gone anyway.
+        if central.state == .poweredOn { central.cancelPeripheralConnection(peripheral) }
     }
 
     override func send(_ command: CardCommand) {
@@ -126,7 +126,7 @@ final class BluetoothTransport: CardTransport, CBCentralManagerDelegate, CBPerip
         guard peripheral === current else { return }
         current = nil
         ready = false
-        central.cancelPeripheralConnection(peripheral)
+        if central.state == .poweredOn { central.cancelPeripheralConnection(peripheral) }
         onDisconnect?(reason)
     }
 
@@ -178,14 +178,15 @@ final class BluetoothTransport: CardTransport, CBCentralManagerDelegate, CBPerip
     }
 
     func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-        guard peripheral === current else { return }
+        // A late event from a cancelled attempt must not end a new one to the same card.
+        guard peripheral === current, peripheral.state != .connecting else { return }
         current = nil
         onDisconnect?(error?.localizedDescription ?? "Couldn't connect to the card.")
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral,
                         error: Error?) {
-        guard peripheral === current else { return }
+        guard peripheral === current, peripheral.state != .connecting else { return }
         current = nil
         ready = false
         onDisconnect?(error?.localizedDescription)
@@ -272,6 +273,7 @@ final class SimulatedTransport: CardTransport {
     private var scanTimer: Timer?
     private var streamTimer: Timer?
     private var connected = false
+    private var attempt = 0
     private let started = Date()
 
     private var phase = "idle"
@@ -299,8 +301,9 @@ final class SimulatedTransport: CardTransport {
 
     override func connect(_ id: UUID) {
         disconnect()
+        let thisAttempt = attempt
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-            guard let self, !self.connected else { return }
+            guard let self, self.attempt == thisAttempt, !self.connected else { return }
             self.connected = true
             self.onReady?(CardInfo(name: Self.cardName, fw: "simulated"))
             self.streamTimer = Timer.scheduledTimer(withTimeInterval: 0.04, repeats: true) { [weak self] _ in
@@ -310,6 +313,7 @@ final class SimulatedTransport: CardTransport {
     }
 
     override func disconnect() {
+        attempt += 1  // a connect still pending is cancelled
         connected = false
         streamTimer?.invalidate()
         streamTimer = nil
