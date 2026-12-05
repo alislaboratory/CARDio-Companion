@@ -24,6 +24,8 @@ CARDio is a business card, not a medical device. The numbers are estimates.
 - The card running firmware 2.0 or later (the `firmware/` folder of the [CARDio repo](https://github.com/alislaboratory/CARDio))
 - Xcode 16 or later, iOS 18 or later
 
+The earlier Wi-Fi version of the app is on the `wifi-companion` branch. It needs the Wi-Fi firmware (1.1), which is on the CARDio repo's [`wifi-companion` branch](https://github.com/alislaboratory/CARDio/tree/wifi-companion).
+
 ## Run it on your iPhone
 
 1. Open `CARDio Companion.xcodeproj` in Xcode.
