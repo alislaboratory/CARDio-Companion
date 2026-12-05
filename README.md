@@ -21,7 +21,7 @@ CARDio is a business card, not a medical device. The numbers are estimates.
 
 ## Requirements
 
-- The card running firmware 2.0 or later (the `ble-companion` firmware branch)
+- The card running firmware 2.0 or later (the `firmware/` folder of the [CARDio repo](https://github.com/alislaboratory/CARDio))
 - Xcode 16 or later, iOS 18 or later
 
 ## Run it on your iPhone
