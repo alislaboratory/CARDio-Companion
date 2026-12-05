@@ -174,6 +174,7 @@ struct ConnectionBadge: View {
         switch link.status {
         case .connected: return .green
         case .paused: return .gray
+        case .unavailable: return .red
         default: return .orange
         }
     }
@@ -182,10 +183,11 @@ struct ConnectionBadge: View {
         switch link.status {
         case .connected:
             guard let info = link.info else { return "Connected" }
-            return info.isAccessPoint ? "\(info.name) · direct" : "\(info.name) · \(info.ssid)"
+            return "\(info.name) · Bluetooth"
         case .connecting(let name): return "Connecting to \(name)…"
         case .searching: return "Looking for your card…"
         case .paused: return "Disconnected"
+        case .unavailable: return "Bluetooth unavailable"
         }
     }
 }
@@ -196,20 +198,25 @@ struct NotConnectedCard: View {
     var body: some View {
         Panel {
             VStack(alignment: .leading, spacing: 14) {
-                Image(systemName: "wifi")
+                Image(systemName: "dot.radiowaves.left.and.right")
                     .font(.system(size: 34))
                     .foregroundStyle(Theme.accent)
-                Text(link.status == .paused ? "Disconnected" : "Looking for your card")
+                Text(title)
                     .font(.title2.weight(.bold))
 
                 if link.status == .paused {
                     Button("Reconnect") { link.resume() }
                         .buttonStyle(.borderedProminent)
+                } else if case .unavailable(let reason) = link.status {
+                    Text(reason)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     VStack(alignment: .leading, spacing: 10) {
                         step(1, "Plug CARDio into USB-C power and wait for the startup animation.")
-                        step(2, "First time? Open Settings › Wi-Fi on this iPhone and join the network named CARDio-XXXX (password: heartbeat).")
-                        step(3, "Come back here. The app connects by itself. You can then put the card on your own Wi-Fi from the Card tab.")
+                        step(2, "Keep it within a few metres of this iPhone, with Bluetooth on.")
+                        step(3, "That's it: the app finds the card and connects by itself.")
                     }
                     if let error = link.lastError {
                         Text(error)
@@ -218,6 +225,14 @@ struct NotConnectedCard: View {
                     }
                 }
             }
+        }
+    }
+
+    private var title: String {
+        switch link.status {
+        case .paused: return "Disconnected"
+        case .unavailable: return "Bluetooth unavailable"
+        default: return "Looking for your card"
         }
     }
 

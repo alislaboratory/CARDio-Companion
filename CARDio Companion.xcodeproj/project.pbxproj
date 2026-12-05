@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		38AF8B798AC1BD6145026A36 /* DeviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA40555DB28F9CC76F8F901C /* DeviceView.swift */; };
-		55AB5480075A17DB1828A181 /* CardSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6769BC26C860C8BDECAFC246 /* CardSocket.swift */; };
+		55AB5480075A17DB1828A181 /* CardTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6769BC26C860C8BDECAFC246 /* CardTransport.swift */; };
 		5A4F240438A6ADD98F5C0894 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = C404E734CBF7E8AD8EDEF3C3 /* Session.swift */; };
 		7CB4AC77E689AB6536ECF5F6 /* CARDioCompanionApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12DAB6DA4E34D2D28ECD708E /* CARDioCompanionApp.swift */; };
 		8645AC2CE37CAB78F4C65839 /* LiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF9DA9962E11A7BCCE0A700E /* LiveView.swift */; };
@@ -37,7 +37,7 @@
 		15A6C6C64F5AC54A1C009574 /* CARDioCompanionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CARDioCompanionTests.swift; sourceTree = "<group>"; };
 		2D9515DB772D365BF9B86231 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		52FE79AC5583FC6C561B4145 /* WaveformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaveformView.swift; sourceTree = "<group>"; };
-		6769BC26C860C8BDECAFC246 /* CardSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardSocket.swift; sourceTree = "<group>"; };
+		6769BC26C860C8BDECAFC246 /* CardTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardTransport.swift; sourceTree = "<group>"; };
 		6D6323454B7086DDCD62B62A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		99C7CC1079E4D375C3830E8A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B0D4543F5DC0609FD7AFDB29 /* CardProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardProtocol.swift; sourceTree = "<group>"; };
@@ -93,7 +93,7 @@
 			children = (
 				D2E056C643FAA2EB8521EDCA /* CardLink.swift */,
 				B0D4543F5DC0609FD7AFDB29 /* CardProtocol.swift */,
-				6769BC26C860C8BDECAFC246 /* CardSocket.swift */,
+				6769BC26C860C8BDECAFC246 /* CardTransport.swift */,
 				C404E734CBF7E8AD8EDEF3C3 /* Session.swift */,
 			);
 			path = Model;
@@ -213,7 +213,7 @@
 				7CB4AC77E689AB6536ECF5F6 /* CARDioCompanionApp.swift in Sources */,
 				E28EFF7538FD3CF4828BF374 /* CardLink.swift in Sources */,
 				B9E918585F2E324D7CF671CA /* CardProtocol.swift in Sources */,
-				55AB5480075A17DB1828A181 /* CardSocket.swift in Sources */,
+				55AB5480075A17DB1828A181 /* CardTransport.swift in Sources */,
 				38AF8B798AC1BD6145026A36 /* DeviceView.swift in Sources */,
 				9C347820D8BA9BA91995BFD6 /* HistoryView.swift in Sources */,
 				8645AC2CE37CAB78F4C65839 /* LiveView.swift in Sources */,

@@ -1,22 +1,24 @@
 import Foundation
 
-// The JSON protocol spoken over the card's WebSocket (ws://<card>/ws).
+// The card's Bluetooth LE interface (firmware 2.0 and later).
 // The authoritative description lives in the firmware's README.
 
-/// What the card says about itself on connect (`hello`) and every 5 s (`info`).
-struct CardInfo: Decodable, Equatable {
-    var fw: String
-    var name: String
-    var host: String
-    var link: String      // "station" or "ap"
-    var ssid: String      // network the card is on (its own name in AP mode)
-    var saved: String     // saved network, "" if none
-    var ip: String
-    var rssi: Int
-    var rate: Int         // pulse-wave samples per second
-    var up: Int           // uptime in seconds
+enum CardGATT {
+    /// The CARDio service. The card advertises it, so it's what the app scans for.
+    static let service = "49D50001-1061-4B7E-B4F6-D6EAB3D3C6CA"
+    /// Notify: one telemetry frame every 40 ms while the sensor runs, every 200 ms otherwise.
+    static let telemetry = "49D50002-1061-4B7E-B4F6-D6EAB3D3C6CA"
+    /// Write: commands.
+    static let command = "49D50003-1061-4B7E-B4F6-D6EAB3D3C6CA"
+    /// Standard Device Information service and its Firmware Revision String.
+    static let deviceInformation = "180A"
+    static let firmwareRevision = "2A26"
+}
 
-    var isAccessPoint: Bool { link == "ap" }
+/// The card the app is connected to.
+struct CardInfo: Equatable {
+    var name: String
+    var fw: String
 }
 
 enum CardState: String {
@@ -25,7 +27,7 @@ enum CardState: String {
 }
 
 /// One telemetry frame.
-struct CardFrame: Decodable, Equatable {
+struct CardFrame: Equatable {
     var ms: Int
     var st: String
     var f: Int
@@ -42,51 +44,58 @@ struct CardFrame: Decodable, Equatable {
     var locked: Bool { lk != 0 }
 }
 
-/// The card's answer after it was sent Wi-Fi credentials.
-struct WifiResult: Decodable, Equatable {
-    var ok: Bool
-    var ssid: String?
-    var ip: String?
-    var reason: String?
-}
+extension CardFrame {
+    static let version: UInt8 = 1
+    static let headerSize = 18
 
-enum CardMessage: Equatable {
-    case hello(CardInfo)
-    case info(CardInfo)
-    case frame(CardFrame)
-    case wifi(WifiResult)
+    /// In the order of the firmware's `ble::State`.
+    private static let stateNames = ["boot", "idle", "acquiring", "live", "readout", "parked", "error", "demo"]
 
-    private struct Envelope: Decodable { var t: String }
+    /// Decodes a telemetry notification. Little-endian:
+    ///
+    ///     0  u8   version (1)          10  u16  SpO2 × 10
+    ///     1  u8   state                12  u16  perfusion × 100
+    ///     2  u8   flags: bit 0 thumb   14  u16  beat interval, ms (0 = no beat)
+    ///             on, bit 1 locked     16  u8   progress to a lock, 0–100
+    ///     3  u8   sequence number      17  u8   n, wave samples that follow
+    ///     4  u32  card uptime, ms      18  i16 × n  pulse wave (100 Hz)
+    ///     8  u16  BPM × 10
+    static func decode(_ data: Data) -> CardFrame? {
+        let b = [UInt8](data)
+        guard b.count >= headerSize, b[0] == version else { return nil }
+        let count = Int(b[17])
+        guard b.count >= headerSize + 2 * count else { return nil }
 
-    static func decode(_ data: Data) -> CardMessage? {
-        let decoder = JSONDecoder()
-        guard let type = try? decoder.decode(Envelope.self, from: data).t else { return nil }
-        switch type {
-        case "d": return (try? decoder.decode(CardFrame.self, from: data)).map(CardMessage.frame)
-        case "hello": return (try? decoder.decode(CardInfo.self, from: data)).map(CardMessage.hello)
-        case "info": return (try? decoder.decode(CardInfo.self, from: data)).map(CardMessage.info)
-        case "wifi": return (try? decoder.decode(WifiResult.self, from: data)).map(CardMessage.wifi)
-        default: return nil
-        }
+        func u16(_ i: Int) -> Int { Int(b[i]) | (Int(b[i + 1]) << 8) }
+        func i16(_ i: Int) -> Int { Int(Int16(bitPattern: UInt16(u16(i)))) }
+
+        let ms = u16(4) | (u16(6) << 16)
+        let state = Int(b[1]) < stateNames.count ? stateNames[Int(b[1])] : "unknown"
+        let wave = (0..<count).map { i16(headerSize + 2 * $0) }
+        return CardFrame(ms: ms, st: state,
+                         f: Int(b[2] & 1), lk: Int((b[2] >> 1) & 1),
+                         bpm: Double(u16(8)) / 10, spo2: Double(u16(10)) / 10,
+                         pi: Double(u16(12)) / 100, pr: Double(b[16]) / 100,
+                         ibi: Double(u16(14)), w: wave)
     }
 }
 
-enum CardCommand {
+enum CardCommand: Equatable {
     case demo(bpm: Int)             // 0 stops the demo
     case readout(bpm: Int)
-    case wifi(ssid: String, password: String)
-    case forgetWifi
     case reboot
 
-    var json: Data {
-        let object: [String: Any]
+    /// Opcode, then an optional little-endian u16 argument.
+    var data: Data {
         switch self {
-        case .demo(let bpm): object = ["cmd": "demo", "bpm": bpm]
-        case .readout(let bpm): object = ["cmd": "readout", "bpm": bpm]
-        case .wifi(let ssid, let password): object = ["cmd": "wifi", "ssid": ssid, "pass": password]
-        case .forgetWifi: object = ["cmd": "forget"]
-        case .reboot: object = ["cmd": "reboot"]
+        case .demo(let bpm): return Self.pack(1, bpm)
+        case .readout(let bpm): return Self.pack(2, bpm)
+        case .reboot: return Data([3])
         }
-        return (try? JSONSerialization.data(withJSONObject: object)) ?? Data()
+    }
+
+    private static func pack(_ opcode: UInt8, _ value: Int) -> Data {
+        let v = UInt16(clamping: value)
+        return Data([opcode, UInt8(v & 0xFF), UInt8(v >> 8)])
     }
 }

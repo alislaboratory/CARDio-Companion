@@ -39,13 +39,15 @@ final class CardLink {
         case searching
         case connecting(String)
         case connected
-        case paused            // the user chose to disconnect
+        case paused                  // the user chose to disconnect: still scanning, no auto-connect
+        case unavailable(String)     // Bluetooth is off or not allowed
     }
 
     // Connection
     private(set) var status: Status = .searching
-    private(set) var discovered: [CardEndpoint] = []
+    private(set) var discovered: [DiscoveredCard] = []
     private(set) var info: CardInfo?
+    private(set) var rssi: Int?
     private(set) var lastError: String?
 
     // Live values
@@ -61,27 +63,24 @@ final class CardLink {
     private(set) var readingStart: Date?     // when the current reading locked
     private(set) var lastReading: Session?   // the reading that just ended
 
-    // Wi-Fi setup
-    private(set) var wifiBusy = false
-    private(set) var wifiResult: WifiResult?
-
     @ObservationIgnored let wave = WaveBuffer()
     let sessions: SessionStore
 
-    var manualAddress: String {
-        didSet { UserDefaults.standard.set(manualAddress, forKey: "manualAddress") }
+    /// The card this iPhone last connected to. It reconnects to that one by
+    /// itself; any other card has to be picked in the Card tab.
+    private(set) var rememberedCard: UUID? {
+        didSet { UserDefaults.standard.set(rememberedCard?.uuidString, forKey: "rememberedCard") }
     }
 
     var isConnected: Bool { status == .connected }
 
-    @ObservationIgnored private let browser = CardBrowser()
-    @ObservationIgnored private var socket: CardSocket?
+    @ObservationIgnored private var transport: CardTransport?
+    @ObservationIgnored private var radio: RadioState = .starting
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var connectStarted = Date.distantPast
     @ObservationIgnored private var lastMessage = Date.distantPast
-    @ObservationIgnored private var lastAttempt = Date.distantPast
-    @ObservationIgnored private var attemptIndex = 0
-    @ObservationIgnored private var currentEndpoint: CardEndpoint?
+    @ObservationIgnored private var lastRSSIRead = Date.distantPast
+    @ObservationIgnored private var connectingTo: UUID?
     @ObservationIgnored private var recording: Recording?
 
     private struct Recording {
@@ -93,17 +92,15 @@ final class CardLink {
 
     init(sessions: SessionStore) {
         self.sessions = sessions
-        manualAddress = UserDefaults.standard.string(forKey: "manualAddress") ?? ""
+        rememberedCard = UserDefaults.standard.string(forKey: "rememberedCard").flatMap(UUID.init(uuidString:))
     }
 
     // MARK: - Lifecycle
 
     /// Start looking for cards and keep a connection up. Safe to call again.
     func start() {
-        browser.onChange = { [weak self] cards in
-            MainActor.assumeIsolated { self?.discovered = cards }
-        }
-        browser.start()
+        if transport == nil { setUpTransport() }
+        if status == .searching || status == .paused { transport?.startScanning() }
         guard timer == nil else { return }
         timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
@@ -114,81 +111,145 @@ final class CardLink {
     func suspend() {
         timer?.invalidate()
         timer = nil
-        browser.stop()
-        if status != .paused {
+        transport?.stopScanning()
+        if status == .connected || isConnecting {
             drop(reason: nil)
             status = .searching
         }
     }
 
-    // MARK: - Connecting
-
-    func connect(to endpoint: CardEndpoint) {
-        drop(reason: nil)
-        lastError = nil
-        currentEndpoint = endpoint
-        status = .connecting(endpoint.name)
-        connectStarted = Date()
-        lastAttempt = connectStarted
-
-        let socket = CardSocket()
-        self.socket = socket
-        socket.onOpen = { [weak self, weak socket] in
+    private func setUpTransport() {
+        let transport = CardTransport.make()
+        self.transport = transport
+        transport.onRadioState = { [weak self] state in
+            MainActor.assumeIsolated { self?.radioChanged(state) }
+        }
+        transport.onDiscover = { [weak self] card in
+            MainActor.assumeIsolated { self?.found(card) }
+        }
+        transport.onReady = { [weak self] info in
             MainActor.assumeIsolated {
-                guard let self, self.socket === socket else { return }
+                guard let self, self.isConnecting else { return }
+                self.info = info
                 self.status = .connected
                 self.lastMessage = Date()
+                self.lastError = nil
+                if let id = self.connectingTo { self.rememberedCard = id }
+                self.transport?.readRSSI()
             }
         }
-        socket.onText = { [weak self, weak socket] data in
+        transport.onFrame = { [weak self] frame in
             MainActor.assumeIsolated {
-                guard let self, self.socket === socket else { return }
+                guard let self, self.isConnected else { return }
                 self.lastMessage = Date()
-                if let message = CardMessage.decode(data) { self.handle(message) }
+                self.apply(frame)
             }
         }
-        socket.onClose = { [weak self, weak socket] reason in
+        transport.onRSSI = { [weak self] rssi in
+            MainActor.assumeIsolated { self?.rssi = rssi }
+        }
+        transport.onDisconnect = { [weak self] reason in
             MainActor.assumeIsolated {
-                guard let self, self.socket === socket else { return }
+                guard let self, self.isConnected || self.isConnecting else { return }
                 self.drop(reason: reason)
                 self.status = .searching
+                self.transport?.startScanning()
             }
         }
-        socket.open(endpoint.target)
     }
 
-    func connectToManualAddress() {
-        guard let endpoint = CardEndpoint.parse(manualAddress) else {
-            lastError = "That doesn't look like an address. Try something like 192.168.1.20."
-            return
+    private var isConnecting: Bool {
+        if case .connecting = status { return true }
+        return false
+    }
+
+    private func radioChanged(_ state: RadioState) {
+        radio = state
+        switch state {
+        case .ready:
+            if case .unavailable = status {
+                status = .searching
+                transport?.startScanning()
+            }
+        case .starting:
+            break
+        case .off, .unauthorized, .unsupported:
+            drop(reason: nil)
+            discovered.removeAll()
+            if status != .paused { status = .unavailable(Self.explain(state)) }
         }
-        connect(to: endpoint)
+    }
+
+    private static func explain(_ state: RadioState) -> String {
+        switch state {
+        case .off: return "Bluetooth is off. Turn it on in Control Center or Settings."
+        case .unauthorized: return "CARDio needs Bluetooth to reach your card. Allow it in Settings › Apps › CARDio."
+        case .unsupported: return "This device doesn't have Bluetooth LE."
+        default: return ""
+        }
+    }
+
+    // MARK: - Connecting
+
+    private func found(_ card: DiscoveredCard) {
+        if let i = discovered.firstIndex(where: { $0.id == card.id }) {
+            // Signal strength jitters on every advert: only redraw for real changes.
+            if discovered[i].name != card.name || abs(discovered[i].rssi - card.rssi) >= 6 {
+                discovered[i] = card
+            } else {
+                discovered[i].lastSeen = card.lastSeen
+            }
+        } else {
+            discovered.append(card)
+            discovered.sort { $0.name < $1.name }
+        }
+
+        // Reconnect to the remembered card; with none remembered, take the first one.
+        guard status == .searching else { return }
+        if card.id == rememberedCard || rememberedCard == nil {
+            connect(to: card)
+        }
+    }
+
+    func connect(to card: DiscoveredCard) {
+        drop(reason: nil)
+        lastError = nil
+        connectingTo = card.id
+        status = .connecting(card.name)
+        connectStarted = Date()
+        transport?.stopScanning()
+        transport?.connect(card.id)
     }
 
     func disconnect() {
         drop(reason: nil)
         status = .paused
+        transport?.startScanning()  // so the Card tab can still list cards to pick from
     }
 
     func resume() {
         guard status == .paused else { return }
+        if radio == .off || radio == .unauthorized || radio == .unsupported {
+            status = .unavailable(Self.explain(radio))
+            return
+        }
         status = .searching
-        lastAttempt = .distantPast
+        transport?.startScanning()
+        // Reconnect straight away if the remembered card is already in view.
+        if let card = discovered.first(where: { $0.id == rememberedCard || rememberedCard == nil }) {
+            connect(to: card)
+        }
+    }
+
+    /// Stop reconnecting to this card by itself.
+    func forgetCard() {
+        rememberedCard = nil
+        disconnect()
     }
 
     func send(_ command: CardCommand) {
-        socket?.send(command)
-    }
-
-    func joinWifi(ssid: String, password: String) {
-        wifiResult = nil
-        wifiBusy = true
-        send(.wifi(ssid: ssid, password: password))
-    }
-
-    func forgetWifi() {
-        wifiResult = nil
-        send(.forgetWifi)
+        guard isConnected else { return }
+        transport?.send(command)
     }
 
     private func tick() {
@@ -199,41 +260,35 @@ final class CardLink {
             if now.timeIntervalSince(lastMessage) > 3 {
                 drop(reason: "The card stopped responding.")
                 status = .searching
+                transport?.startScanning()
+            } else if now.timeIntervalSince(lastRSSIRead) > 2 {
+                lastRSSIRead = now
+                transport?.readRSSI()
             }
         case .connecting:
-            if now.timeIntervalSince(connectStarted) > 4 {
-                drop(reason: nil)
+            if now.timeIntervalSince(connectStarted) > 10 {
+                drop(reason: "Couldn't connect to the card. Is it nearby and powered?")
                 status = .searching
+                transport?.startScanning()
             }
-        case .searching:
-            guard now.timeIntervalSince(lastAttempt) > 1.5 else { return }
-            if let next = nextCandidate() { connect(to: next) }
-        case .paused:
+        case .searching, .paused:
+            // Cards that stopped advertising have gone out of range or been unplugged.
+            if discovered.contains(where: { now.timeIntervalSince($0.lastSeen) > 8 }) {
+                discovered.removeAll { now.timeIntervalSince($0.lastSeen) > 8 }
+            }
+            transport?.startScanning()
+        case .unavailable:
             break
         }
-        // If the card changed networks during Wi-Fi setup the answer may never
-        // arrive; don't leave the spinner up forever.
-        if wifiBusy, !isConnected, now.timeIntervalSince(lastMessage) > 25 { wifiBusy = false }
-    }
-
-    /// Cards found with Bonjour; if there are none, a typed-in address and the
-    /// card's own access point. Rotates so one dead candidate can't block the rest.
-    private func nextCandidate() -> CardEndpoint? {
-        var candidates = discovered
-        if candidates.isEmpty {
-            if let manual = CardEndpoint.parse(manualAddress) { candidates.append(manual) }
-            candidates.append(.accessPoint)
-        }
-        attemptIndex += 1
-        return candidates[attemptIndex % candidates.count]
     }
 
     private func drop(reason: String?) {
-        socket?.close()
-        socket = nil
+        transport?.disconnect()
+        connectingTo = nil
         if let reason { lastError = reason }
         finishRecording()
         info = nil
+        rssi = nil
         state = .unknown
         fingerOn = false
         locked = false
@@ -245,18 +300,6 @@ final class CardLink {
     }
 
     // MARK: - Telemetry
-
-    private func handle(_ message: CardMessage) {
-        switch message {
-        case .hello(let info), .info(let info):
-            if self.info != info { self.info = info }
-        case .wifi(let result):
-            wifiBusy = false
-            wifiResult = result
-        case .frame(let frame):
-            apply(frame)
-        }
-    }
 
     // Observable properties notify on every assignment, so only assign on change.
     private func set<T: Equatable>(_ keyPath: ReferenceWritableKeyPath<CardLink, T>, _ value: T) {

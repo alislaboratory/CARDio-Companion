@@ -22,12 +22,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<key>NSBonjourServices</key>
-	<array>
-		<string>_cardio._tcp</string>
-	</array>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>CARDio Companion talks to your CARDio card over Wi-Fi to show your heart rate and blood oxygen.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>CARDio Companion talks to your CARDio card over Bluetooth to show your heart rate and blood oxygen.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

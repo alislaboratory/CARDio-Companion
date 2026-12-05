@@ -2,51 +2,63 @@ import XCTest
 @testable import CARDio_Companion
 
 final class ProtocolTests: XCTestCase {
-    func testDecodesTelemetryFrame() throws {
-        let json = #"{"t":"d","ms":12345,"st":"live","f":1,"lk":1,"bpm":72.4,"spo2":97.5,"pi":1.23,"pr":1.00,"ibi":830,"w":[12,-40,155]}"#
-        guard case .frame(let frame)? = CardMessage.decode(Data(json.utf8)) else { return XCTFail("not a frame") }
-        XCTAssertEqual(frame.state, .live)
+    private func bytes(_ hex: String) -> Data {
+        var data = Data()
+        var i = hex.startIndex
+        while i < hex.endIndex {
+            let j = hex.index(i, offsetBy: 2)
+            data.append(UInt8(hex[i..<j], radix: 16)!)
+            i = j
+        }
+        return data
+    }
+
+    func testDecodesTelemetryFrameFromTheCard() throws {
+        // Captured from a card running firmware 2.0.0 in demo mode at 72 BPM, on a beat.
+        let data = bytes("0107031334060400d002d403c8004103640470fe73fe77fe7efe")
+        let frame = try XCTUnwrap(CardFrame.decode(data))
+        XCTAssertEqual(frame.state, .demo)
         XCTAssertTrue(frame.fingerOn)
         XCTAssertTrue(frame.locked)
-        XCTAssertEqual(frame.bpm, 72.4)
-        XCTAssertEqual(frame.spo2, 97.5)
-        XCTAssertEqual(frame.ibi, 830)
-        XCTAssertEqual(frame.w, [12, -40, 155])
+        XCTAssertEqual(frame.ms, 263_732)
+        XCTAssertEqual(frame.bpm, 72)
+        XCTAssertEqual(frame.spo2, 98)
+        XCTAssertEqual(frame.pi, 2)
+        XCTAssertEqual(frame.ibi, 833)
+        XCTAssertEqual(frame.pr, 1)
+        XCTAssertEqual(frame.w, [-400, -397, -393, -386])
     }
 
-    func testDecodesHello() throws {
-        let json = #"{"t":"hello","fw":"1.1.0","name":"CARDio-A1B2","host":"cardio-a1b2","link":"ap","ssid":"CARDio-A1B2","saved":"","ip":"192.168.4.1","rssi":0,"rate":100,"up":42}"#
-        guard case .hello(let info)? = CardMessage.decode(Data(json.utf8)) else { return XCTFail("not a hello") }
-        XCTAssertEqual(info.name, "CARDio-A1B2")
-        XCTAssertTrue(info.isAccessPoint)
+    func testIdleFrameWithoutWave() throws {
+        let data = bytes("0101000510270000" + "0000" + "0000" + "0000" + "0000" + "00" + "00")
+        let frame = try XCTUnwrap(CardFrame.decode(data))
+        XCTAssertEqual(frame.state, .idle)
+        XCTAssertFalse(frame.fingerOn)
+        XCTAssertFalse(frame.locked)
+        XCTAssertEqual(frame.ms, 10_000)
+        XCTAssertEqual(frame.bpm, 0)
+        XCTAssertEqual(frame.w, [])
     }
 
-    func testUnknownStateAndGarbage() {
-        let json = #"{"t":"d","ms":1,"st":"new-state","f":0,"lk":0,"bpm":0,"spo2":0,"pi":0,"pr":0,"ibi":0,"w":[]}"#
-        guard case .frame(let frame)? = CardMessage.decode(Data(json.utf8)) else { return XCTFail("not a frame") }
-        XCTAssertEqual(frame.state, .unknown)
-        XCTAssertNil(CardMessage.decode(Data("not json".utf8)))
-        XCTAssertNil(CardMessage.decode(Data(#"{"t":"mystery"}"#.utf8)))
+    func testRejectsBadFrames() {
+        let good = bytes("0107031334060400d002d403c8004103640470fe73fe77fe7efe")
+        XCTAssertNil(CardFrame.decode(Data()))
+        XCTAssertNil(CardFrame.decode(good.prefix(17)))            // shorter than the header
+        XCTAssertNil(CardFrame.decode(good.prefix(good.count - 1))) // fewer samples than it says
+        var future = good
+        future[0] = 2                                               // a protocol version this app doesn't know
+        XCTAssertNil(CardFrame.decode(future))
+        var mystery = good
+        mystery[1] = 42                                             // a state this app doesn't know
+        XCTAssertEqual(CardFrame.decode(mystery)?.state, .unknown)
     }
 
-    func testCommandsEncode() throws {
-        let wifi = try JSONSerialization.jsonObject(with: CardCommand.wifi(ssid: "Home \"5G\"", password: "p@ss word").json) as? [String: Any]
-        XCTAssertEqual(wifi?["cmd"] as? String, "wifi")
-        XCTAssertEqual(wifi?["ssid"] as? String, "Home \"5G\"")
-        XCTAssertEqual(wifi?["pass"] as? String, "p@ss word")
-        let demo = try JSONSerialization.jsonObject(with: CardCommand.demo(bpm: 72).json) as? [String: Any]
-        XCTAssertEqual(demo?["bpm"] as? Int, 72)
-    }
-}
-
-final class EndpointTests: XCTestCase {
-    func testParsesAddresses() {
-        XCTAssertEqual(CardEndpoint.parse(" 192.168.1.20 ")?.target, .address(host: "192.168.1.20", port: 80))
-        XCTAssertEqual(CardEndpoint.parse("cardio-a1b2.local:8080")?.target, .address(host: "cardio-a1b2.local", port: 8080))
-        XCTAssertEqual(CardEndpoint.parse("ws://localhost:8080/ws")?.target, .address(host: "localhost", port: 8080))
-        XCTAssertNil(CardEndpoint.parse(""))
-        XCTAssertNil(CardEndpoint.parse("two words"))
-        XCTAssertNil(CardEndpoint.parse("host:notaport"))
+    func testCommandsEncode() {
+        XCTAssertEqual(CardCommand.demo(bpm: 72).data, Data([1, 72, 0]))
+        XCTAssertEqual(CardCommand.demo(bpm: 0).data, Data([1, 0, 0]))
+        XCTAssertEqual(CardCommand.readout(bpm: 300).data, Data([2, 0x2C, 0x01]))
+        XCTAssertEqual(CardCommand.readout(bpm: -5).data, Data([2, 0, 0]))
+        XCTAssertEqual(CardCommand.reboot.data, Data([3]))
     }
 }
 

@@ -23,8 +23,7 @@ targets:
         CFBundleDisplayName: CARDio
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        NSLocalNetworkUsageDescription: CARDio Companion talks to your CARDio card over Wi-Fi to show your heart rate and blood oxygen.
-        NSBonjourServices: [_cardio._tcp]
+        NSBluetoothAlwaysUsageDescription: CARDio Companion talks to your CARDio card over Bluetooth to show your heart rate and blood oxygen.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false

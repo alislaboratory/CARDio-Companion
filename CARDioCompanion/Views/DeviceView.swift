@@ -1,24 +1,18 @@
 import SwiftUI
 
-/// The "Card" tab: connection, Wi-Fi setup and controls for the card itself.
+/// The "Card" tab: connection and controls for the card itself.
 struct DeviceView: View {
     @Environment(CardLink.self) private var link
 
-    @State private var ssid = ""
-    @State private var password = ""
     @State private var demoBpm = 72.0
     @State private var confirmForget = false
 
     var body: some View {
-        @Bindable var link = link
         NavigationStack {
             Form {
                 connectionSection
-                if !link.isConnected { findSection(manualAddress: $link.manualAddress) }
-                if link.isConnected {
-                    wifiSection
-                    controlsSection
-                }
+                if !link.isConnected { findSection }
+                if link.isConnected { controlsSection }
                 aboutSection
             }
             .scrollContentBackground(.hidden)
@@ -33,18 +27,23 @@ struct DeviceView: View {
         Section {
             if let info = link.info, link.isConnected {
                 LabeledContent("Card", value: info.name)
-                LabeledContent("Network", value: info.isAccessPoint ? "Its own Wi-Fi (direct)" : info.ssid)
-                LabeledContent("Address", value: info.ip)
-                if !info.isAccessPoint {
-                    LabeledContent("Signal", value: "\(info.rssi) dBm")
+                LabeledContent("Connection", value: "Bluetooth")
+                if let rssi = link.rssi {
+                    LabeledContent("Signal", value: "\(rssi) dBm")
                 }
                 LabeledContent("Firmware", value: info.fw)
-                Button("Disconnect", role: .destructive) { link.disconnect() }
+                Button("Disconnect") { link.disconnect() }
+                Button("Forget this card", role: .destructive) { confirmForget = true }
+                    .confirmationDialog("Forget this card?", isPresented: $confirmForget, titleVisibility: .visible) {
+                        Button("Forget card", role: .destructive) { link.forgetCard() }
+                    } message: {
+                        Text("The app stops reconnecting to \(info.name) by itself. Pick a card under Cards nearby to connect.")
+                    }
             } else {
                 HStack {
                     Text(statusText)
                     Spacer()
-                    if link.status != .paused { ProgressView() }
+                    if link.status == .searching || isConnecting { ProgressView() }
                 }
                 if link.status == .paused {
                     Button("Reconnect") { link.resume() }
@@ -58,91 +57,43 @@ struct DeviceView: View {
         .listRowBackground(Theme.card)
     }
 
+    private var isConnecting: Bool {
+        if case .connecting = link.status { return true }
+        return false
+    }
+
     private var statusText: String {
         switch link.status {
         case .connecting(let name): return "Connecting to \(name)…"
         case .paused: return "Disconnected"
+        case .unavailable(let reason): return reason
         default: return "Looking for your card…"
         }
     }
 
-    private func findSection(manualAddress: Binding<String>) -> some View {
+    private var findSection: some View {
         Section {
             ForEach(link.discovered) { card in
                 Button {
                     link.connect(to: card)
                 } label: {
-                    Label(card.name, systemImage: "dot.radiowaves.left.and.right")
-                }
-            }
-            Button {
-                link.connect(to: .accessPoint)
-            } label: {
-                Label("Card's own Wi-Fi (192.168.4.1)", systemImage: "wifi")
-            }
-            HStack {
-                TextField("Address, e.g. 192.168.1.20", text: manualAddress)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .keyboardType(.URL)
-                    .submitLabel(.go)
-                    .onSubmit { link.connectToManualAddress() }
-                Button("Connect") { link.connectToManualAddress() }
-                    .disabled(manualAddress.wrappedValue.isEmpty)
-            }
-        } header: {
-            Text("Find a card")
-        } footer: {
-            Text("Cards on the same Wi-Fi as this iPhone appear here by themselves. A card that hasn't been set up hosts its own network, CARDio-XXXX (password: heartbeat): join it in Settings › Wi-Fi.")
-        }
-        .listRowBackground(Theme.card)
-    }
-
-    // MARK: - Wi-Fi setup
-
-    private var wifiSection: some View {
-        Section {
-            TextField("Network name", text: $ssid)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            SecureField("Password", text: $password)
-            Button {
-                link.joinWifi(ssid: ssid.trimmingCharacters(in: .whitespaces), password: password)
-            } label: {
-                HStack {
-                    Text("Join this network")
-                    Spacer()
-                    if link.wifiBusy { ProgressView() }
-                }
-            }
-            .disabled(ssid.trimmingCharacters(in: .whitespaces).isEmpty || link.wifiBusy)
-
-            if let result = link.wifiResult {
-                if result.ok {
-                    Label("Joined \(result.ssid ?? "the network"). Switch this iPhone back to that Wi-Fi and the app reconnects.",
-                          systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                        .font(.footnote)
-                } else {
-                    Label("Couldn't join: \(result.reason ?? "check the name and password"). The card needs a 2.4 GHz network.",
-                          systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                        .font(.footnote)
-                }
-            }
-
-            if let saved = link.info?.saved, !saved.isEmpty {
-                Button("Forget \"\(saved)\"", role: .destructive) { confirmForget = true }
-                    .confirmationDialog("Forget this network?", isPresented: $confirmForget, titleVisibility: .visible) {
-                        Button("Forget network", role: .destructive) { link.forgetWifi() }
-                    } message: {
-                        Text("The card goes back to hosting its own CARDio-XXXX network.")
+                    HStack {
+                        Label(card.name, systemImage: "dot.radiowaves.left.and.right")
+                        Spacer()
+                        if card.id == link.rememberedCard {
+                            Text("Yours").font(.caption).foregroundStyle(.secondary)
+                        }
+                        Text("\(card.rssi) dBm").font(.caption).foregroundStyle(.secondary).monospacedDigit()
                     }
+                }
+            }
+            if link.discovered.isEmpty {
+                Text("No cards nearby yet").foregroundStyle(.secondary)
             }
         } header: {
-            Text("Put the card on Wi-Fi")
+            Text("Cards nearby")
         } footer: {
-            Text("The card remembers one network and joins it at power-on, so your iPhone can stay on its normal Wi-Fi. Away from that network it hosts its own again.")
+            Text("Power the card from USB-C and keep it within a few metres of this iPhone. The app connects to your card by itself; tap another one to switch.")
         }
         .listRowBackground(Theme.card)
     }
